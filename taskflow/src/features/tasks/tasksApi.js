@@ -3,7 +3,7 @@ import { api } from "../../app/api";
 export const tasksApi = api.injectEndpoints({
     endpoints: (builder) => ({
         getTasksByProject: builder.query({
-            query: (projectId) => `tasks?projectId=${projectId}`,
+            query: () => "tasks",
             providesTags: ["Tasks"],
         }),
         createTask: builder.mutation({
