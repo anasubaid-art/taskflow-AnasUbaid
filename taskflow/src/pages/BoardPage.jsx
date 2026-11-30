@@ -1,6 +1,9 @@
+import { useState } from "react";
+import CreateTaskModal from "../components/CreateTaskModal";
 import { useParams, useNavigate } from "react-router-dom";
 import { useGetTasksByProjectQuery } from "../features/tasks/tasksApi";
-import { useGetProjectsQuery } from "../features/projects/projectsapi"
+import { useGetProjectsQuery } from "../features/projects/projectsapi";
+import { useGetUsersQuery } from "../features/users/usersApi";
 import TaskCard from "../components/TaskCard";
 import "../styles/board.css";
 
@@ -26,6 +29,7 @@ const columns = [
 
 function BoardPage() {
     const { projectId } = useParams();
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
     const {
         data: tasks = [],
@@ -33,8 +37,11 @@ function BoardPage() {
         isError,
         refetch,
     } = useGetTasksByProjectQuery(projectId);
-    const { data:projects = [],
-    } = useGetProjectsQuery();
+    const projectTasks = tasks.filter(
+        (task) => String(task.projectId) === String(projectId)
+    );
+    const { data: projects = [] } = useGetProjectsQuery();
+    const { data: users = [] } = useGetUsersQuery();
     const project = projects.find(
         (item) =>  String(item.id) === String(projectId)
     );
@@ -62,13 +69,13 @@ function BoardPage() {
                 <div>
                     <button className="back-button" onClick={() => navigate("/projects")}>Back to Projects</button>
                     <h1>{project?.name || "kanban Board"}</h1>
-                    <p>{project?.members?.length || 0} members {" . "} {tasks.length} tasks</p>
+                    <p>{project?.members?.length || 0} members {" . "} {projectTasks.length} tasks</p>
                 </div>
-                <button className="create-task-button">+ Create Task</button>
+                <button className="create-task-button" onClick={() => setIsModalOpen(true)}>+ Create Task</button>
             </div>
             <div className="kanban-board">
                 {columns.map((column) => {
-                    const columnTasks = tasks
+                    const columnTasks = projectTasks
                     .filter(
                         (task) => task.status === column.id
                     )
@@ -95,15 +102,20 @@ function BoardPage() {
                                     <p className="empty-column">No tasks yet</p>
                                 ) : (
                                     columnTasks.map((task) => (
-                                        <TaskCard key={task.id} task={task}/>
+                                        <TaskCard key={task.id} task={task} users={users}/>
                                     ))
                                 )}
                             </div>
-                            <button className="add-task-link">+  Add task </button>
+                            <button className="add-task-link" onClick={() => setIsModalOpen(true)}>+ Add task </button>
                         </div>
                     );
                 })}
             </div>
+            {isModalOpen && (
+                <CreateTaskModal
+                projectId={projectId} 
+                onClose={() => setIsModalOpen(false)} />
+            )}
         </div>
     );
 }
