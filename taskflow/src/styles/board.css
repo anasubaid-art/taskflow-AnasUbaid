@@ -216,6 +216,56 @@
     cursor: pointer;
 }
 
+.task-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.task-modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-xl);
+}
+
+.task-modal label {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.task-modal input,
+.task-modal textarea,
+.task-modal select {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.form-error,
+.error-message {
+    color: var(--error);
+    font-size: 13px;
+}
+
 @media (max-width: 768px) {
     .board-page {
         padding: 20px 16px;
