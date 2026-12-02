@@ -5,6 +5,7 @@ import { useGetTasksByProjectQuery } from "../features/tasks/tasksApi";
 import { useGetProjectsQuery } from "../features/projects/projectsapi";
 import { useGetUsersQuery } from "../features/users/usersApi";
 import TaskCard from "../components/TaskCard";
+import { useUpdateTaskMutation } from "../features/tasks/tasksApi";
 import "../styles/board.css";
 
 const columns = [
@@ -30,6 +31,10 @@ const columns = [
 function BoardPage() {
     const { projectId } = useParams();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [draggedTaskId, setDraggedTaskId] = useState(null);
+    const [dragOverColumn, setDragOverColumn] = useState(null);
+    const [dragError, setDragError] = useState("");
+    const [updatetask] = useUpdateTaskMutation();
     const navigate = useNavigate();
     const {
         data: tasks = [],
@@ -45,6 +50,46 @@ function BoardPage() {
     const project = projects.find(
         (item) =>  String(item.id) === String(projectId)
     );
+    const handleDragStart = (e, taskId) => {
+        setDraggedTaskId(taskId);
+        e.dataTransfer.setData("text/plain", String(taskId));
+        e.dataTransfer.effectAllowed = "move";
+    };
+    const handleDragOver = (e, columnId) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setDragOverColumn(columnId);
+    };
+    const handleDragLeave = (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+            setDragOverColumn(null);
+        }
+    };
+    const handleDrop = async (e, newStatus) => {
+        e.preventDefault();
+        const taskId = e.dataTransfer.getData("text/plain") || draggedTaskId;
+        if (!taskId) return;
+        const task = projectTasks.find(
+            (item) => String(item.id) === String(taskId)
+        );
+        if (!task || task.status === newStatus) {
+            setDraggedTaskId(null);
+            return;
+        }
+        try {
+            setDragError("");
+            await updatetask({
+                id: task.id,
+                status: newStatus,
+            }).unwrap();
+        } catch (error) {
+            console.error("Failed to move task", error);
+            setDragError("The task could not be moved. Please try again.");
+        } finally {
+            setDraggedTaskId(null);
+            setDragOverColumn(null);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -73,6 +118,9 @@ function BoardPage() {
                 </div>
                 <button className="create-task-button" onClick={() => setIsModalOpen(true)}>+ Create Task</button>
             </div>
+            {dragError && (
+                <p className="error-message">{dragError}</p>
+            )}
             <div className="kanban-board">
                 {columns.map((column) => {
                     const columnTasks = projectTasks
@@ -83,7 +131,10 @@ function BoardPage() {
                         (a, b) => (a.order || 0) - (b.order || 0)
                     );
                     return (
-                        <div className="kanban-column" key={column.id}>
+                        <div className={`kanban-column ${
+                            dragOverColumn === column.id ? "drag-over" : ""
+                        }`}
+                        key={column.id} onDragOver={(e)  => handleDragOver(e, column.id)} onDrop={(e) => handleDrop(e, column.id)}>
                             <div className="column-header">
                                 <h3>{column.title}</h3>
                                 <div className="column-count">
@@ -102,7 +153,7 @@ function BoardPage() {
                                     <p className="empty-column">No tasks yet</p>
                                 ) : (
                                     columnTasks.map((task) => (
-                                        <TaskCard key={task.id} task={task} users={users}/>
+                                        <TaskCard key={task.id} task={task} users={users} onDragStart={handleDragStart} />
                                     ))
                                 )}
                             </div>
