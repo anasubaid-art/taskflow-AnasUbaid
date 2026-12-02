@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDeleteTaskMutation, useUpdateTaskMutation } from "../features/tasks/tasksApi";
-function TaskCard({ task, users = [] }) {
+function TaskCard({ task, users = [], onDragStart }) {
     const [deleteTask, { isLoading: isDeleting }] = useDeleteTaskMutation();
     const [updateTask, { isLoading: isUpdating }] = useUpdateTaskMutation();
     const [isEditing, setIsEditing] = useState(false);
@@ -101,10 +101,10 @@ function TaskCard({ task, users = [] }) {
         );
     }
     return (
-        <div className="task-card">
+        <div className="task-card" onDragStart={(e) => onDragStart(e, task.id)} draggable >
             <h4>{task.title}</h4>
             <p>{task.description}</p>
-            <span className={`priority ${priority-badge}`}>{task.priority}</span>
+            <span className={`priority priority-${task.priority}`}>{task.priority}</span>
             <p>Assigned to: {assignedUser?.name || "Unassigned"}</p>
             {task.dueDate && <p>Due: {task.dueDate}</p>}
             <button onClick={() => setIsEditing(true)}>Edit</button>
