@@ -14,7 +14,7 @@ export const loginUser = createAsyncThunk(
     async (loginData, { rejectWithValue }) => {
         try {
             const response = await fetch(
-                `http://localhost:5000/users?email=${encodeURIComponent(loginData.email)}`
+                `http://localhost:5001/users?email=${encodeURIComponent(loginData.email)}`
             );
             if (!response.ok) {
                 return rejectWithValue("Unable to connect to server");
