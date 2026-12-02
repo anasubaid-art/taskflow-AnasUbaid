@@ -36,7 +36,7 @@ function Sidebar () {
             </div>
             <nav className="sidebar-nav">
                 <NavLink to="/dashboard" className={({isActive}) =>
-                isActive ? "sidebar-link" : "sidebar-link"}>
+                isActive ? "sidebar-link active" : "sidebar-link"}>
                 <LayoutDashboard size={18} />
                 <span>Dashboard</span>
                 </NavLink>
