@@ -7,6 +7,15 @@ export const dashboardApi = api.injectEndpoints({
         }),
         getRecentActivities: builder.query({
             query: () => "activities",
+            providesTags: ["Activities"]
+        }),
+        createActivity: builder.mutation({
+            query: (newActivity) => ({
+                url: "activities",
+                method: "POST",
+                body: newActivity,
+            }),
+            invalidatesTags: ["Activities"],
         }),
     }),
 });
@@ -14,4 +23,5 @@ export const dashboardApi = api.injectEndpoints({
 export const {
     useGetDashboardUsersQuery,
     useGetRecentActivitiesQuery,
+    useCreateActivityMutation,
 } = dashboardApi;
