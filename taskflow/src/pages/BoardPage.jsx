@@ -1,3 +1,5 @@
+import { useSelector } from "react-redux";
+import { useCreateActivityMutation } from "../features/dashboard/dashboardApi";
 import { useState } from "react";
 import CreateTaskModal from "../components/CreateTaskModal";
 import { useParams, useNavigate } from "react-router-dom";
@@ -35,7 +37,15 @@ function BoardPage() {
     const [dragOverColumn, setDragOverColumn] = useState(null);
     const [dragError, setDragError] = useState("");
     const [updatetask] = useUpdateTaskMutation();
+    const [createActivity] = useCreateActivityMutation();
     const navigate = useNavigate();
+    const currentUser = useSelector((state) => state.auth.user);
+    const pendingDeletes = useSelector(
+        (state) => state.ui.pendingDeletes
+    );
+    const pendingDeleteIds = pendingDeletes.map(
+        (item) => String(item.taskId)
+    );
     const {
         data: tasks = [],
         isLoading,
@@ -43,7 +53,9 @@ function BoardPage() {
         refetch,
     } = useGetTasksByProjectQuery(projectId);
     const projectTasks = tasks.filter(
-        (task) => String(task.projectId) === String(projectId)
+        (task) =>
+            String(task.projectId) === String(projectId) &&
+            !pendingDeleteIds.includes(String(task.id))
     );
     const { data: projects = [] } = useGetProjectsQuery();
     const { data: users = [] } = useGetUsersQuery();
@@ -76,12 +88,48 @@ function BoardPage() {
             setDraggedTaskId(null);
             return;
         }
+        const targetColumn = columns.find(
+            (column) => column.id === newStatus
+        );
+        const targetColumnTasks = projectTasks.filter(
+            (item) => item.status === newStatus
+        );
+        if (
+            targetColumn?.limit &&
+            targetColumnTasks.length >= targetColumn.limit
+        ) {
+            setDragError(
+                `In Progress column is full! Maximum ${targetColumn.limit} tasks allowed.`
+            );
+            setDraggedTaskId(null);
+            setDragOverColumn(null);
+            return;
+        }
         try {
             setDragError("");
             await updatetask({
                 id: task.id,
                 status: newStatus,
             }).unwrap();
+            try {
+                const oldColumn = columns.find(
+                    (column) => column.id === task.status
+                );
+                const newColumn = columns.find(
+                    (column) => column.id === newStatus
+                );
+                await createActivity({
+                    userId: currentUser?.id,
+                    userName: currentUser?.name || "Team member",
+                    action: "moved",
+                    description: `Moved "${task.title}" from ${oldColumn?.title} to ${newColumn?.title}`,
+                    taskId: task.id,
+                    projectId: task.projectId,
+                    createdAt: new Date().toISOString()
+                }).unwrap();
+            } catch (activityError) {
+                console.error("Failed to save activity:", activityError);
+            }
         } catch (error) {
             console.error("Failed to move task", error);
             setDragError("The task could not be moved. Please try again.");

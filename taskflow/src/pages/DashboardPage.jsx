@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useGetTasksByProjectQuery } from "../features/tasks/tasksApi";
 import { useGetProjectsQuery } from "../features/projects/projectsapi";
 import { useGetDashboardUsersQuery, useGetRecentActivitiesQuery } from "../features/dashboard/dashboardApi";
@@ -13,24 +14,31 @@ function DashboardPage () {
         isError: activitiesError,
         refetch
     } = useGetRecentActivitiesQuery();
+    const [selectedProject, setSelectedProject] = useState("all");
+    const filteredTasks = 
+    selectedProject === "all"
+    ? tasks: tasks.filter(
+        (task) => 
+            String(task.projectId) === String(selectedProject)
+    );
     const today = new Date().toISOString().split("T")[0];
-    const completedTasks = tasks.filter(
+    const completedTasks = filteredTasks.filter(
         (task) => task.status === "done"
     );
-    const inProgressTasks = tasks.filter(
+    const inProgressTasks = filteredTasks.filter(
         (task) => task.status === "inprogress"
     );
-    const overdueTasks = tasks.filter(
+    const overdueTasks = filteredTasks.filter(
         (task) => 
             task.status !== "done" &&
             task.dueDate &&
             task.dueDate < today
     );
-    const completedPercentage = tasks.length
-    ? Math.round((completedTasks.length / tasks.length) * 100)
+    const completedPercentage = filteredTasks.length
+    ? Math.round((completedTasks.length / filteredTasks.length) * 100)
     : 0;
     const getProjectProgress = (projectId) => {
-        const projectTasks = tasks.filter(
+        const projectTasks = filteredTasks.filter(
             (task) => task.projectId === projectId);
         const completed = projectTasks.filter(
             (task) => task.status === "done"
@@ -44,7 +52,7 @@ function DashboardPage () {
     };
 };
     const getMemberTasks = (userId) => {
-        const memberTasks = tasks.filter(
+        const memberTasks = filteredTasks.filter(
             (task) =>
                 String(task.assigned) === String(userId) &&
             task.status !== "done"
@@ -80,14 +88,19 @@ function DashboardPage () {
         <h1>Dashboard</h1>
         <p>All projects . updated just now</p>
         </div>
-        <select className="dashboard-project-select">
-        <option>All projects</option>
+        <select className="dashboard-project-select" value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)}>
+        <option value="all">All projects</option>
+        {projects.map((project) => (
+            <option key={project.id} value={project.id}>
+                {project.name}
+            </option>
+        ))}
         </select>
         </div>
         <div className="dashboard-stats">
         <div className="stat-card">
         <span>Total Tasks</span>
-        <h2>{tasks.length}</h2>
+        <h2>{filteredTasks.length}</h2>
         </div>
         <div className="stat-card">
         <span>Completed</span>
