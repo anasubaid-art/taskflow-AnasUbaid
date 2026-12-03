@@ -98,7 +98,7 @@
 
 .task-card:hover {
     border-color: var(--border-strong);
-    transform: translate(-2px);
+    transform: none;
 }
 
 .task-card-top {
@@ -313,7 +313,7 @@
 
 .task-card[draggable="true"] {
     cursor: grab;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.2s ease;
 }
 
 .task-card[draggable="true"]:active {
