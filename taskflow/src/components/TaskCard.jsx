@@ -1,4 +1,4 @@
-import { useCreateActivityMutation, useGetRecentActivitiesQuery } from "../features/dashboard/dashboardApi";
+import { useGetRecentActivitiesQuery } from "../features/dashboard/dashboardApi";
 import { useState } from "react";
 import { useDeleteTaskMutation, useUpdateTaskMutation } from "../features/tasks/tasksApi";
 import { useGetCommentsByTaskQuery, useCreateCommentMutation, useDeleteCommentMutation, useUpdateCommentMutation } from "../features/comments/commentsApi";
@@ -6,11 +6,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { addToast, addPendingDelete } from "../features/ui/uiSlice";
 import "../styles/task-drawer.css";
 
-function TaskCard({ task, users = [], onDragStart }) {
+function TaskCard({ task, users = [], onDragStart, onDragEnd, onDropOnTask }) {
     const dispatch = useDispatch();
     const [deleteTask, { isLoading: isDeleting }] = useDeleteTaskMutation();
     const [updateTask, { isLoading: isUpdating }] = useUpdateTaskMutation();
-    const [createActivity] = useCreateActivityMutation();
     const [isEditing, setIsEditing] = useState(false);
     const [showDetails, setShowDetails] = useState(false);
     const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -134,7 +133,7 @@ function TaskCard({ task, users = [], onDragStart }) {
         }
         try {
             setError("");
-            const updatedTask = await updateTask({
+            await updateTask({
                 id: task.id,
                 title: title.trim(),
                 description,
@@ -142,14 +141,6 @@ function TaskCard({ task, users = [], onDragStart }) {
                 status,
                 dueDate,
                 assigned,
-            }).unwrap();
-            await createActivity({
-                userName: "Team member",
-                action: "updated",
-                description: `Updated task "${updatedTask.title}"`,
-                taskId: task.id,
-                projectId: task.projectId,
-                createdAt: new Date().toISOString(),
             }).unwrap();
             setIsEditing(false);
         } catch (error) {
@@ -242,6 +233,12 @@ function TaskCard({ task, users = [], onDragStart }) {
                 }
                 onDragStart?.(e, task.id);
             }}
+            onDragEnd={() => onDragEnd?.()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+                e.stopPropagation();
+                onDropOnTask?.(e, task.id, task.status);
+            }}
         >
             <h4>{task.title}</h4>
             <p>{task.description}</p>
@@ -261,16 +258,24 @@ function TaskCard({ task, users = [], onDragStart }) {
                     </div>
                 </div>
             )}
+            <div className="my-task-meta">
             <button onClick={() => setShowDetails(true)}>View Details</button>
             <span className={`priority priority-${task.priority}`}>
                 {task.priority}
             </span>
+            </div>
+            <div  className="my-task-info">
             <p>Assigned to: {assignedUser?.name || "Unassigned"}</p>
-            {task.dueDate && <p>Due: {task.dueDate}</p>}
+            {task.dueDate && (
+            <p>Due: {task.dueDate}</p>
+            )}
+            </div>
+            <div className="my-task-actions">
             <button onClick={() => setIsEditing(true)}>Edit</button>
             <button onClick={handleDelete} disabled={isDeleting}>
                 {isDeleting ? "Deleting..." : "Delete"}
             </button>
+            </div>
             {showDetails && (
                 <div className="task-drawer-overlay">
                     <div className="task-details-drawer">

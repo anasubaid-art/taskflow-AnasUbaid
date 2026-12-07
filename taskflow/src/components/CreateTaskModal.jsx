@@ -1,14 +1,10 @@
 import { useState } from "react";
-import { useCreateActivityMutation } from "../features/dashboard/dashboardApi";
-import { useSelector } from "react-redux";
 import { useCreateTaskMutation } from "../features/tasks/tasksApi";
 import { useGetUsersQuery } from "../features/users/usersApi";
 import { useGetProjectsQuery } from "../features/projects/projectsapi";
 
 function CreateTaskModal({ projectId, onClose }) {
   const [createTask, { isLoading }] = useCreateTaskMutation();
-  const [createActivity] = useCreateActivityMutation();
-  const currentUser = useSelector((state) => state.auth.user);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("medium");
@@ -32,7 +28,7 @@ function CreateTaskModal({ projectId, onClose }) {
       return;
     }
     try {
-      const newTask = await createTask({
+      await createTask({
         projectId,
         title: title.trim(),
         description,
@@ -43,27 +39,6 @@ function CreateTaskModal({ projectId, onClose }) {
         labels: [],
         order: 0,
       }).unwrap();
-      console.log("Task Created:", newTask);
-      try {
-        const savedActivity = await createActivity({
-          userId: currentUser?.id,
-          userName: currentUser?.name || "Team member",
-          action: "created",
-          description: `Created task "${newTask.title}"`,
-          taskId: newTask.id,
-          projectId: newTask.projectId,
-          createdAt: new Date().toISOString(),
-        }).unwrap();
-
-        alert("Activity saved successfully!");
-        console.log("Activity Saved:", savedActivity);
-      } catch (activityError) {
-        alert("Activity failed: " + JSON.stringify(activityError));
-        console.error("Activity Save Error:", activityError);
-      }
-
-      onClose();
-
       onClose();
     } catch (err) {
       console.error("Create Task Error:", err);
@@ -79,7 +54,8 @@ function CreateTaskModal({ projectId, onClose }) {
     <div className="task-modal-overlay">
       <div className="task-modal">
         <h2>Create New Task</h2>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="task-form">
+        <div className="form-field full-width">
           <label>Task Title</label>
           <input
             type="text"
@@ -87,12 +63,16 @@ function CreateTaskModal({ projectId, onClose }) {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Enter task title"
           />
+        </div>
+        <div className="form-field full-width">
           <label>Description</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Enter description"
           />
+        </div>
+        <div className="form-field">
           <label>Priority</label>
           <select
             value={priority}
@@ -103,6 +83,8 @@ function CreateTaskModal({ projectId, onClose }) {
             <option value="high">High</option>
             <option value="urgent">Urgent</option>
           </select>
+        </div>
+        <div className="form-field">
           <label>Status</label>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="todo">To Do</option>
@@ -110,6 +92,8 @@ function CreateTaskModal({ projectId, onClose }) {
             <option value="review">In Review</option>
             <option value="done">Done</option>
           </select>
+        </div>
+        <div className="form-field">
           <label>Assign To</label>
           <select
             value={assigned}
@@ -123,14 +107,17 @@ function CreateTaskModal({ projectId, onClose }) {
               </option>
             ))}
           </select>
+        </div>
+        <div className="form-field">
           <label>Due Date</label>
           <input
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
           />
-          {error && <p className="form-error">{error}</p>}
-          <div className="modal-actions">
+        </div>
+          {error && <p className="form-error full-width">{error}</p>}
+          <div className="modal-actions full-width">
             <button type="button" onClick={onClose}>
               Cancel
             </button>
