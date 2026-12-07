@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useSelector } from "react-redux";
+import {
+    selectCompletedTasks,
+    selectInProgressTasks,
+    selectToDoTasks,
+    selectHighPriorityTasks,
+} from "../features/filters/filtersSelector";
 import { useGetTasksByProjectQuery } from "../features/tasks/tasksApi";
 import { useGetProjectsQuery } from "../features/projects/projectsapi";
 import { useGetDashboardUsersQuery, useGetRecentActivitiesQuery } from "../features/dashboard/dashboardApi";
+import { selectAllNormalizedTasks } from "../features/tasks/tasksAdapter";
 import "../styles/dashboard.css";
 
 function DashboardPage () {
     const { data: tasks = [], isLoading: tasksLoading, isError: tasksError } = useGetTasksByProjectQuery();
+    const normalizedTasks = selectAllNormalizedTasks(null, tasks);
     const { data: projects = [], isLoading: projectsLoading } = useGetProjectsQuery();
     const { data: users = [] } = useGetDashboardUsersQuery();
     const {
@@ -15,18 +24,26 @@ function DashboardPage () {
         refetch
     } = useGetRecentActivitiesQuery();
     const [selectedProject, setSelectedProject] = useState("all");
-    const filteredTasks = 
-    selectedProject === "all"
-    ? tasks: tasks.filter(
-        (task) => 
-            String(task.projectId) === String(selectedProject)
-    );
+    const filteredTasks = useMemo(() => {
+        return selectedProject === "all"
+        ? normalizedTasks
+        : normalizedTasks.filter(
+            (task) => 
+                String(task.projectId) === String(selectedProject)
+        );
+    }, [normalizedTasks, selectedProject]);
     const today = new Date().toISOString().split("T")[0];
-    const completedTasks = filteredTasks.filter(
-        (task) => task.status === "done"
+    const completedTasks = useSelector((state) =>
+        selectCompletedTasks(state, filteredTasks)
     );
-    const inProgressTasks = filteredTasks.filter(
-        (task) => task.status === "inprogress"
+    const inProgressTasks = useSelector((state) =>
+        selectInProgressTasks(state, filteredTasks)
+    );
+    const todoTasks = useSelector((state) =>
+    selectToDoTasks(state, filteredTasks)
+    );
+    const highPriorityTasks = useSelector((state) =>
+    selectHighPriorityTasks(state, filteredTasks)
     );
     const overdueTasks = filteredTasks.filter(
         (task) => 
@@ -39,7 +56,8 @@ function DashboardPage () {
     : 0;
     const getProjectProgress = (projectId) => {
         const projectTasks = filteredTasks.filter(
-            (task) => task.projectId === projectId);
+            (task) => String(task.projectId) === String(projectId)
+        );
         const completed = projectTasks.filter(
             (task) => task.status === "done"
         ).length;
@@ -109,6 +127,14 @@ function DashboardPage () {
         <div className="stat-card">
         <span>In Progress</span>
         <h2>{inProgressTasks.length}</h2>
+        </div>
+        <div className="stat-card">
+            <span>To Do</span>
+            <h2>{todoTasks.length}</h2>
+        </div>
+        <div className="stat-card">
+            <span>High Priority</span>
+            <h2>{highPriorityTasks.length}</h2>
         </div>
         <div className="stat-card">
         <span>Overdue</span>
