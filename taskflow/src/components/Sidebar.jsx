@@ -23,7 +23,7 @@ function Sidebar () {
     ? user.name
     .split(" ")
     .map((word) => word[0])
-    .join(" ")
+    .join("")
     .slice(0, 2)
     .toUpperCase()
     : "U";
@@ -54,13 +54,13 @@ function Sidebar () {
             <div className="sidebar-projects">
                 <p className="sidebar-section-title">Projects</p>
                 {projects.map((project) =>(
-                    <NavLink key={project.id} to={`/projects/${project.id}`} className="sidebare-projects-link">
+                    <NavLink key={project.id} to={`/projects/${project.id}`} className="sidebar-project-link">
                         <span className="project-dot" style={{backgroundColor: project.color || "var(--primary)"}} />
                         <span>{project.name}</span>
                     </NavLink>
                 ))}
             </div>
-            <div className="sidebare-bottom">
+            <div className="sidebar-bottom">
                 <div className="theme-row">
                     <span>{theme === "dark" ? "Dark theme" : "Light theme"}</span>
                     <button type="button" className={`theme-switch ${theme === "light" ? "theme-switch-on" : ""}`} onClick={handleThemeChange} aria-label="Toggle theme">
@@ -72,7 +72,7 @@ function Sidebar () {
                         </span>
                     </button>
                 </div>
-                <div className="sidebare-user">
+                <div className="sidebar-user">
                     <div className="user-avatar">{initials}</div>
                     <div className="user-details">
                         <strong>{user?.name || "User"}</strong>
