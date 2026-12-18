@@ -1,0 +1,80 @@
+.my-task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.my-tasks-grid > * {
+    min-width: 0;
+    padding: 22px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.my-task-title {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.my-task-description {
+    margin-bottom: 198px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.my-task-meta,
+.my-task-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.my-task-meta {
+    margin-bottom: 16px;
+}
+
+.my-task-info {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.my-task-ino p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.my-task-actions {
+    margin-top: 16px;
+}
+
+.my-task-meta button,
+.my-task-actions button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 7px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.my-task-actions button:last-child {
+    background: rgba(248, 113, 113, 0.15);
+    color: #f87171;
+}
+
+@media (max-width: 850px) {
+    .my-tasks-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,219 @@
+
+.task-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: flex-end;
+    z-index: 9999;
+}
+
+.task-details-drawer {
+    width: 400px;
+    max-width: 90%;
+    height: 100%;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 25px;
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.task-details-drawer h2,
+.task-details-drawer h3,
+.task-details-drawer p,
+.task-details-drawer strong {
+    color: #1e293b;
+}
+
+.task-details-drawer button {
+    cursor: pointer;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+}
+
+.drawer-close {
+    display: block;
+    margin-left: auto;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-size: 20px;
+}
+
+.task-drawer-overlay {
+    pointer-events: auto;
+    position: fixed;
+    isolation: isolate;
+}
+
+.task-details-drawer {
+    pointer-events: auto;
+}
+
+.task-drawer-overlay,
+.task-drawer-overlay *,
+.task-details-drawer,
+.task-details-drawer * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+}
+
+.task-drawer-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    display: flex;
+    justify-content: flex-end;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.task-details-drawer {
+    position: relative;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+
+.task-comments {
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 18px;
+}
+
+.task-comments h3 {
+    margin-bottom: 15px;
+}
+
+.comment-item {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.comment-item p {
+    margin: 8px 0;
+}
+
+.comment-item small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.task-comments textarea {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.task-comments form button {
+    margin-top: 10px;
+    background: #6d5efc;
+    color: white;
+}
+
+.task-activity {
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 18px;
+}
+
+.task-activity h3 {
+    margin-bottom: 15px;
+}
+
+.activity-item {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.activity-item p {
+    margin: 8px 0;
+}
+
+.activity-item small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* Subtasks Section */
+.task-subtasks {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.task-subtasks h3 {
+    margin-bottom: 14px;
+    font-size: 16px;
+}
+
+/* Progress Information */
+.subtask-progress {
+    margin-bottom: 16px;
+}
+
+.subtask-progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.subtask-progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.subtask-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* Add Subtask Input */
+.subtask-input {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.subtask-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+/* Subtask Items */
+.subtask-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.subtask-item input {
+    cursor: pointer;
+}
+
+.subtask-item input:checked + span {
+    text-decoration: line-through;
+    opacity: 0.6;
+}

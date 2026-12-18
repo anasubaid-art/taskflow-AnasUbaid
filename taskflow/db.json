@@ -55,24 +55,20 @@
       ],
       "createdBy": "1",
       "id": "gdXZWGFjmVE"
+    },
+    {
+      "name": "Website rebuild",
+      "description": "Again, rebuild the website",
+      "color": "#2DD4BF",
+      "members": [
+        "1",
+        "2"
+      ],
+      "createdBy": "1",
+      "id": "KWG3QZ7aQDM"
     }
   ],
   "tasks": [
-    {
-      "id": "1",
-      "projectId": "1",
-      "title": "Create homepage design",
-      "description": "Design the main homepage",
-      "status": "todo",
-      "priority": "high",
-      "assigneed": "2",
-      "dueDate": "2026-11-27",
-      "labels": [
-        "Design"
-      ],
-      "subtasks": [],
-      "order": 1
-    },
     {
       "id": "2",
       "projectId": "1",
@@ -80,7 +76,7 @@
       "description": "Create responsive navigation",
       "status": "inprogress",
       "priority": "medium",
-      "assigneed": "3",
+      "assigned": "3",
       "dueDate": "2026-11-25",
       "labels": [
         "Development"
@@ -95,7 +91,7 @@
       "description": "Check contact form validation",
       "status": "review",
       "priority": "urgent",
-      "assigneed": "2",
+      "assigned": "2",
       "dueDate": "2026-11-26",
       "labels": [
         "Testing"
@@ -110,13 +106,37 @@
       "description": "Initialize the project repository",
       "status": "done",
       "priority": "low",
-      "assigneed": "1",
+      "assigned": "1",
       "dueDate": "2026-11-20",
       "labels": [
         "Development"
       ],
       "subtasks": [],
       "order": 1
+    },
+    {
+      "projectId": "1",
+      "title": "Website rebuild again",
+      "description": "rebuild the whole website again",
+      "priority": "medium",
+      "status": "todo",
+      "dueDate": "2026-11-29",
+      "assigned": "2",
+      "labels": [],
+      "order": 0,
+      "id": "BoeDROklDb8"
+    },
+    {
+      "projectId": "1",
+      "title": "Ecommerce website",
+      "description": "build an ecommerce website ",
+      "priority": "high",
+      "status": "todo",
+      "dueDate": "2026-11-30",
+      "assigned": "2",
+      "labels": [],
+      "order": 0,
+      "id": "BfLa9r1nFbE"
     }
   ],
   "comments": [],
